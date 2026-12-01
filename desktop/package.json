@@ -1,0 +1,108 @@
+{
+  "name": "luma-desktop",
+  "version": "1.1.0",
+  "description": "Luma Desktop \u2014 Biblioteca visual de lectura, lector multiformato y estudio de cuadernos para PC con interfaz estilo Notion y Canva.",
+  "author": "Luma",
+  "license": "MIT",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev:web": "vite --host 0.0.0.0 --port 3000",
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
+    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "build:web": "vite build",
+    "build": "npm run typecheck && npm run build:web",
+    "build:electron": "vite build --mode electron",
+    "dist:win": "npm run typecheck && vite build --mode electron && electron-builder --win --x64 --publish never",
+    "dev:electron": "electron .",
+    "test": "node --experimental-strip-types tests/runTests.ts"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "lottie-web": "^5.13.0",
+    "lucide-react": "^0.511.0",
+    "mammoth": "^1.13.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "electron-updater": "^6.6.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "electron": "^35.7.5",
+    "electron-builder": "^26.18.0",
+    "tailwindcss": "^4.1.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.2",
+    "vite-plugin-pwa": "^2.0.0",
+    "workbox-window": "^7.4.1"
+  },
+  "build": {
+    "appId": "com.lord67.luma.desktop",
+    "productName": "Luma",
+    "copyright": "Copyright \u00a9 2026 Luma",
+    "directories": {
+      "output": "release",
+      "buildResources": "build-resources"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json",
+      "!.env",
+      "!.env.*",
+      "!**/*.env",
+      "!**/*.env.*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build-resources/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Luma",
+      "artifactName": "Luma-Setup-${version}.${ext}"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg"
+      ],
+      "artifactName": "Luma-${version}-mac.${ext}",
+      "icon": "build-resources/icon.png"
+    },
+    "linux": {
+      "category": "Education;Office",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "artifactName": "Luma-${version}-linux.${ext}",
+      "icon": "build-resources/icon.png"
+    },
+    "portable": {
+      "artifactName": "Luma-Portable-${version}.${ext}"
+    }
+  }
+}
