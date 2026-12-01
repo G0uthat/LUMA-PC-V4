@@ -1,0 +1,65 @@
+name: Build PC (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm install --no-audit --no-fund
+
+      - name: Compilar Setup unificado (.exe Completa / Portable)
+        env:
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+          VITE_GOOGLE_DESKTOP_CLIENT_ID: ${{ secrets.VITE_GOOGLE_DESKTOP_CLIENT_ID }}
+        shell: pwsh
+        run: |
+          $repo = '${{ github.repository }}'.Split('/')
+          node -e "const fs=require('fs');const p=require('./package.json');p.build.publish=[{provider:'github',owner:process.argv[1],repo:process.argv[2]}];fs.writeFileSync('package.json',JSON.stringify(p,null,2))" $repo[0] $repo[1]
+          if ('${{ github.ref_type }}' -eq 'tag' -and '${{ github.ref_name }}' -ne ('v' + (node -p "require('./package.json').version"))) { throw 'Tag must match package version' }
+          npm run dist:win
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Listar resultado
+        shell: pwsh
+        run: Get-ChildItem -Recurse -Path release -ErrorAction SilentlyContinue | Select-Object FullName, Length
+
+      - name: Subir artefacto (.exe Setup)
+        uses: actions/upload-artifact@v4
+        with:
+          name: luna-pc-windows-exe
+          path: |
+            desktop/release/*.exe
+            desktop/release/latest.yml
+            desktop/release/*.blockmap
+          if-no-files-found: error
+
+      - name: Publicar Release (solo con tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            desktop/release/*.exe
+            desktop/release/latest.yml
+            desktop/release/*.blockmap
